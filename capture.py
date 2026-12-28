@@ -95,6 +95,21 @@ def drawer(item):
     time.sleep(1)
     return tap_text(item, wait=3.5)
 
+
+def ensure_app():
+    t=texts()
+    if any("خروج از برنامه" in x for x in t):
+        tap_text("خیر", wait=2); t=texts()
+    if not any(any(k in x for k in ("خانه","پرونده","حق‌الزحمه","تنظیمات","ورود اطلاعات","بروزرسانی")) for x in t):
+        print("APP_NOT_FOREGROUND relaunch", t[:6], flush=True)
+        launch(); wait_for("ورود اطلاعات", tries=10)
+
+def goto(item, expect=None):
+    ensure_app()
+    drawer(item)
+    if expect:
+        wait_for(expect, tries=10)
+
 def main():
     # --- first run / permission / empty home ---
     launch()
@@ -124,15 +139,17 @@ def main():
     back(3)
 
     # --- cases empty state ---
-    tap_text("پرونده‌ها", wait=3.5)
+    goto("پرونده‌ها", "هنوز پرونده‌ای نیست")
     shot("g10-cases-empty.png")
-    back(3)
+    goto("خانه", "ورود اطلاعات")
 
     # --- import fake data via picker ---
     wait_for("ورود اطلاعات")
     tap_text("ورود اطلاعات", wait=3.5)
+    wait_for("Recent", tries=10)
     shot("g11-file-picker.png")
-    tap_xy(746, 113, 2.5)  # search icon
+    if not tap_text("@Search", wait=2.5):
+        tap_xy(746, 113, 2.5)
     type_text("nezammonitor", wait=3)
     shot("g12-picker-search.png")
     back(2)  # hide keyboard
@@ -149,12 +166,12 @@ def main():
     back(2.5); shot("g16-exit-dialog.png"); tap_text("خیر", wait=2)
 
     # --- cases ---
-    tap_text("پرونده‌ها", wait=3.5)
+    goto("پرونده‌ها", "900001")
     shot("g17-cases-list.png")
     swipe_up(); shot("g18-cases-scroll.png"); swipe_down()
     if tap_text("جستجوی شماره پرونده", wait=2):
         type_text("900001", wait=2.5); shot("g19-cases-search.png")
-        back(2); back(2.5); tap_text("پرونده‌ها", wait=3)
+        back(2); back(2.5); goto("پرونده‌ها", "900001")
     if tap_text("فیلتر پیشرفته", wait=3):
         shot("g20-cases-filter.png")
         tap_text("گروه ب", wait=1.5); tap_text("اعمال فیلتر", wait=3)
@@ -168,7 +185,7 @@ def main():
     back(2.5)
 
     # --- engineers + directory ---
-    drawer("مهندسین"); shot("g28-engineers-list.png")
+    goto("مهندسین", "900001"); shot("g28-engineers-list.png")
     if tap_text("فیلتر پیشرفته", wait=3):
         shot("g29-engineers-filter.png"); back(2)
     tap_text("900001", wait=3.5); shot("g30-engineer-detail.png")
@@ -177,7 +194,7 @@ def main():
     back(2.5); back(2.5)
 
     # --- fees + receipts ---
-    drawer("حق‌الزحمه"); shot("g33-fees-list.png")
+    goto("حق‌الزحمه", "مالک نمونه"); shot("g33-fees-list.png")
     if tap_text("فیلتر پیشرفته", wait=3):
         shot("g34-fees-filter.png"); back(2)
     tap_text("مالک نمونه", nth=0, wait=2); tap_text("مالک نمونه", nth=1, wait=2)
@@ -187,13 +204,13 @@ def main():
     swipe_up(); shot("g38-receipts-scroll.png"); swipe_down()
 
     # --- reports ---
-    drawer("گزارش‌ها"); shot("g39-reports-list.png")
+    goto("گزارش‌ها", "900001"); shot("g39-reports-list.png")
     if tap_text("فیلتر پیشرفته", wait=3):
         shot("g40-reports-filter.png"); back(2)
     tap_text("900001", wait=3.5); shot("g41-report-detail.png"); back(2.5)
 
     # --- follow-up ---
-    drawer("پیگیری‌ها"); shot("g42-followup-list.png")
+    goto("پیگیری‌ها", "900001"); shot("g42-followup-list.png")
     if tap_text("فیلتر پیشرفته", wait=3):
         shot("g43-followup-filter.png"); back(2)
     if tap_text("افزودن توضیحات", wait=3):
@@ -203,7 +220,7 @@ def main():
         back(2); tap_text("ذخیره", wait=3); shot("g46-followup-saved.png")
 
     # --- report generator ---
-    drawer("تولید گزارش"); shot("g47-reportgen.png")
+    goto("تولید گزارش", "انتخاب مرحله"); shot("g47-reportgen.png")
     swipe_up(); shot("g48-reportgen-scroll.png")
     tap_text("مرحله اول", wait=2.5); shot("g49-reportgen-stage.png")
     swipe_up(); shot("g50-reportgen-cases.png")
@@ -233,7 +250,7 @@ def main():
         shot("g69-paths.png"); back(2.5)
 
     # --- archive: add one fake case, then restore ---
-    drawer("بایگانی"); shot("g70-archive-empty.png")
+    goto("بایگانی"); shot("g70-archive-empty.png")
     if tap_text("بایگانی پرونده", wait=3):
         shot("g71-archive-add.png")
         tap_text("900012", wait=2); shot("g72-archive-add-selected.png")
@@ -248,12 +265,12 @@ def main():
         shot("g76-archive-restored.png")
 
     # --- changes ---
-    drawer("تغییرات"); shot("g77-changes.png")
+    goto("تغییرات", "ایمپورت از رایانه"); shot("g77-changes.png")
     tap_text("ایمپورت از رایانه", wait=3.5); shot("g78-changes-detail.png"); back(2.5)
     swipe_up(); shot("g79-changes-scroll.png"); swipe_down()
 
     # --- export ---
-    drawer("خانه"); swipe_down()
+    goto("خانه", "ورود اطلاعات"); swipe_down()
     tap_text("خروجی ویندوز", wait=3.5); shot("g80-export.png")
     swipe_up(); shot("g81-export-scroll.png")
     if tap_text("ایجاد فایل اکسل", wait=6):
@@ -270,7 +287,7 @@ def main():
     back(2.5)
 
     # --- settings ---
-    drawer("تنظیمات"); shot("g89-settings.png")
+    goto("تنظیمات"); shot("g89-settings.png")
     swipe_up(); shot("g90-settings-themes.png")
     tap_text("اقیانوسی", wait=3); shot("g91-settings-ocean.png")
     tap_text("روشن لوکس", wait=3)
