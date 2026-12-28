@@ -93,6 +93,9 @@ def drawer(item):
     if not tap_text("@منو", wait=2):
         tap_xy(820, 110, 2)
     time.sleep(1)
+    if tap_text(item, wait=3.5):
+        return True
+    adb("shell","input","swipe","700","1200","700","600","350"); time.sleep(1.5)
     return tap_text(item, wait=3.5)
 
 
@@ -131,6 +134,7 @@ def main():
     if tap_text("شماره عضویت", wait=2):
         type_text("000000", wait=1.5)
     shot("g07-update-user.png")
+    swipe_down()
     if tap_text("رمز عبور", wait=2):
         type_text("123456", wait=1.5)
     shot("g08-update-filled.png")
@@ -213,6 +217,10 @@ def main():
     goto("پیگیری‌ها", "900001"); shot("g42-followup-list.png")
     if tap_text("فیلتر پیشرفته", wait=3):
         shot("g43-followup-filter.png"); back(2)
+    for _ in range(6):
+        if find("افزودن توضیحات"):
+            break
+        swipe_up()
     if tap_text("افزودن توضیحات", wait=3):
         shot("g44-followup-edit.png")
         tap_text("توضیحات", wait=1.5); type_text("yaddasht-nemoone", wait=2)
@@ -221,19 +229,27 @@ def main():
 
     # --- report generator ---
     goto("تولید گزارش", "انتخاب مرحله"); shot("g47-reportgen.png")
+    if tap_text("تولید گزارش PDF", wait=3):
+        shot("g53-pdf-dialog.png"); back(2)
+    if tap_text("تغییر زمان‌بندی", wait=3.5):
+        shot("g65-schedule.png"); swipe_up(); shot("g66-schedule-scroll.png"); back(2.5)
+    if tap_text("راهنما", wait=3.5):
+        shot("g67-help.png"); swipe_up(); shot("g68-help-scroll.png"); back(2.5)
+    if tap_text("مسیرها", wait=3.5):
+        shot("g69-paths.png"); swipe_up(); shot("g69b-paths-scroll.png"); back(2.5)
     swipe_up(); shot("g48-reportgen-scroll.png")
     tap_text("مرحله اول", wait=2.5); shot("g49-reportgen-stage.png")
     swipe_up(); shot("g50-reportgen-cases.png")
     tap_text("مالک نمونه", wait=2); shot("g51-reportgen-selected.png")
     swipe_up(); shot("g52-reportgen-buttons.png")
-    if tap_text("تولید گزارش PDF", wait=3):
-        shot("g53-pdf-dialog.png"); back(2)
-    if tap_text("تولید گزارش", nth=0, wait=5):
+    swipe_down(); swipe_down(); swipe_down()
+    if tap_text("📊 تولید گزارش", wait=6):
         shot("g54-reportgen-result.png")
+    swipe_up(); swipe_up()
     long_press_text("مالک نمونه", wait=3.5); shot("g55-reportgen-longpress.png")
     if tap_text("صدور مرحله‌ای", wait=3.5):
         shot("g56-wizard-stage.png")
-        tap_text("مرحلهٔ بعد", wait=3); shot("g57-wizard-step1.png")
+        tap_text("مرحلهٔ اول", wait=3.5); shot("g57-wizard-step1.png")
         swipe_up(); shot("g58-wizard-step1-scroll.png"); swipe_down()
         tap_text("مرحلهٔ بعد", wait=3); shot("g59-wizard-step2.png")
         tap_text("مرحلهٔ بعد", wait=3); shot("g60-wizard-step3.png")
@@ -241,18 +257,14 @@ def main():
         tap_text("مرحلهٔ بعد", wait=3); shot("g62-wizard-step5.png")
         tap_text("بستن", wait=2.5)
     tap_text("سابقهٔ گزارش‌ها", wait=3.5); shot("g63-history.png")
-    swipe_up(); shot("g64-history-scroll.png"); swipe_down(); back(2.5)
-    if tap_text("تغییر زمان‌بندی", wait=3.5):
-        shot("g65-schedule.png"); swipe_up(); shot("g66-schedule-scroll.png"); back(2.5)
-    if tap_text("راهنما", wait=3.5):
-        shot("g67-help.png"); swipe_up(); shot("g68-help-scroll.png"); back(2.5)
-    if tap_text("مسیرها", wait=3.5):
-        shot("g69-paths.png"); back(2.5)
+    swipe_up(); shot("g64-history-scroll.png"); swipe_down()
 
     # --- archive: add one fake case, then restore ---
     goto("بایگانی"); shot("g70-archive-empty.png")
     if tap_text("بایگانی پرونده", wait=3):
         shot("g71-archive-add.png")
+        if tap_text("جستجوی شماره پرونده", wait=2):
+            type_text("900012", wait=2.5); back(2)
         tap_text("900012", wait=2); shot("g72-archive-add-selected.png")
         tap_text("بایگانی (", wait=3.5); shot("g73-archive-list.png")
     tap_text("900012", wait=2)  # select for restore
@@ -276,9 +288,10 @@ def main():
     if tap_text("ایجاد فایل اکسل", wait=6):
         shot("g82-export-excel-done.png")
     swipe_up(); shot("g83-export-db.png")
-    if tap_text("ایجاد فایل دیتابیس ویندوز", wait=6):
+    if tap_text("ایجاد فایل دیتابیس", wait=6):
         shot("g84-export-db-done.png")
     swipe_up(); shot("g85-export-nzmdata.png")
+    swipe_down()
     if tap_text("رمز عبور", wait=2):
         type_text("1234", wait=1.5); back(2); shot("g86-export-password.png")
     if tap_text("ایجاد فایل .nzmdata", wait=6):
