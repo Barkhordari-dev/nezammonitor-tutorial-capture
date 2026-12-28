@@ -95,8 +95,11 @@ def drawer(item):
     time.sleep(1)
     if tap_text(item, wait=3.5):
         return True
-    adb("shell","input","swipe","700","1200","700","600","350"); time.sleep(1.5)
-    return tap_text(item, wait=3.5)
+    for _ in range(3):
+        adb("shell","input","swipe","700","1200","700","600","350"); time.sleep(1.2)
+        if tap_text(item, wait=3.5):
+            return True
+    return False
 
 
 def ensure_app():
@@ -223,14 +226,16 @@ def main():
         swipe_up()
     if tap_text("افزودن توضیحات", wait=3):
         shot("g44-followup-edit.png")
-        tap_text("توضیحات", wait=1.5); type_text("yaddasht-nemoone", wait=2)
+        type_text("yaddasht-nemoone", wait=2)
         shot("g45-followup-typed.png")
         back(2); tap_text("ذخیره", wait=3); shot("g46-followup-saved.png")
 
     # --- report generator ---
     goto("تولید گزارش", "انتخاب مرحله"); shot("g47-reportgen.png")
     if tap_text("تولید گزارش PDF", wait=3):
-        shot("g53-pdf-dialog.png"); back(2)
+        shot("g53-pdf-dialog.png")
+        if find("لغو") or find("تأیید") or find("بستن"):
+            back(2)
     if tap_text("تغییر زمان‌بندی", wait=3.5):
         shot("g65-schedule.png"); swipe_up(); shot("g66-schedule-scroll.png"); back(2.5)
     if tap_text("راهنما", wait=3.5):
@@ -264,10 +269,10 @@ def main():
     if tap_text("بایگانی پرونده", wait=3):
         shot("g71-archive-add.png")
         if tap_text("جستجوی شماره پرونده", wait=2):
-            type_text("900012", wait=2.5); back(2)
-        tap_text("900012", wait=2); shot("g72-archive-add-selected.png")
+            type_text("900011", wait=2.5); back(2)
+        tap_text("900011", wait=2); shot("g72-archive-add-selected.png")
         tap_text("بایگانی (", wait=3.5); shot("g73-archive-list.png")
-    tap_text("900012", wait=2)  # select for restore
+    tap_text("900011", wait=2)  # select for restore
     shot("g74-archive-selected.png")
     if tap_text("بیرون بردن از بایگانی", wait=3):
         shot("g75-archive-restore-dialog.png")
