@@ -1,0 +1,49 @@
+name: capture-screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download APK
+        run: |
+          curl -L -o app.apk https://github.com/Barkhordari-dev/NezamMonitor-Android-UI/releases/download/v3.11.8/NezamMonitor-v3.11.8-release-signed.apk
+          ls -lh app.apk
+      - name: Run emulator and capture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb shell wm size 900x1600
+            adb shell wm density 320
+            adb install -r app.apk
+            adb push fake-export.nzmdata /sdcard/Download/nezammonitor-demo-data.nzmdata
+            adb shell mkdir -p /sdcard/NezamMonitor/templates /sdcard/NezamMonitor/templates_signed
+            adb push 1.docx /sdcard/NezamMonitor/templates/1.docx
+            adb push 2.docx /sdcard/NezamMonitor/templates/2.docx
+            adb push 3.docx /sdcard/NezamMonitor/templates/3.docx
+            adb push 4.docx /sdcard/NezamMonitor/templates/4.docx
+            python3 capture.py
+      - name: Commit screenshots
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B screenshots
+          git add -f shots/
+          git commit -m "capture screenshots" || echo "nothing to commit"
+          git push -f origin screenshots
