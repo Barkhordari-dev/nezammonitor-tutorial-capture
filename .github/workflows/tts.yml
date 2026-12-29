@@ -1,0 +1,30 @@
+name: tts-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install chatterbox-tts safetensors soundfile transformers sentencepiece num2fawords huggingface_hub
+          curl -L -o persian_tts_engine.py https://huggingface.co/ramin-mahmoodi/Chatterbox-Persian-Expressive/raw/main/persian_tts_engine.py
+      - name: Synthesize test
+        run: python tts_test.py
+      - name: Commit output
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B tts-test
+          git add -f tts-out/
+          git commit -m "tts test output" || echo "nothing"
+          git push -f origin tts-test
